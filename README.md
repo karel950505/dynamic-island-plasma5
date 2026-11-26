@@ -2,7 +2,7 @@
 
 A notch at the top of the screen for KDE Plasma 5 on X11. It shows what's playing, takes over volume and notification popups, and opens into a small panel with a calendar, weather, a timer and a few tools.
 
-This is the `port/plasma5-x11` branch: a port of [Alnyz's Dynamic Island](https://github.com/Alnyz/dynamic-island), which is made for Plasma 6 on Wayland, to Qt 5.15 and KDE Frameworks 5, for distributions that still ship Plasma 5. It looks and works like the Plasma 6 version as of late November 2026 (lyrics on the pill, word-timed lyrics, the shared song clock and the lighter level bars included); features added to `main` after that aren't here yet. Ported by [@viktorg1](https://github.com/viktorg1) with Claude as a coding assistant.
+This is a private fork of the `port/plasma5-x11` branch: a port of [Alnyz's Dynamic Island](https://github.com/Alnyz/dynamic-island), which is made for Plasma 6 on Wayland, to Qt 5.15 and KDE Frameworks 5, for distributions that still ship Plasma 5. It looks and works like the Plasma 6 version as of late November 2026 (lyrics on the pill, word-timed lyrics, the shared song clock and the lighter level bars included); features added to `main` after that aren't here yet. Ported by [@viktorg1](https://github.com/viktorg1) with Claude as a coding assistant.
 
 If you're on Plasma 6, use the [`main` branch](https://github.com/Alnyz/dynamic-island) instead.
 
@@ -17,7 +17,7 @@ Only two changes were made locally relative to that branch:
 - `src/main.cpp`: call `QApplication::setAttribute(Qt::AA_DisableSessionManager)` before constructing `QApplication`, so KDE's `ksmserver` no longer saves and restores the app at login.
 - `qml/Prefs.qml`: use literal default values in the `Settings` properties instead of `prefs.defaults.*` bindings, so Qt.labs.Settings no longer overwrites saved settings at startup.
 
-To see just these changes, compare the two fix commits `8d45233` and `65a3d59` with their parent.
+To see just these changes, run `git log cdc1fde..HEAD` or `git diff cdc1fde..HEAD`.
 
 Here's a 16-second demo of the Plasma 6 version (the port looks the same):
 
