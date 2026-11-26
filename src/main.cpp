@@ -29,6 +29,7 @@ int main(int argc, char *argv[])
     qputenv("QT_QPA_PLATFORM", "xcb");
     QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
     QApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
+    QApplication::setAttribute(Qt::AA_DisableSessionManager);
     // QApplication, not QGuiApplication: the settings window uses the desktop style, which needs QtWidgets.
     QApplication app(argc, argv);
     // KGlobalAccel files the shortcut under this app in System Settings → Shortcuts.
