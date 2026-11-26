@@ -6,6 +6,19 @@ This is the `port/plasma5-x11` branch: a port of [Alnyz's Dynamic Island](https:
 
 If you're on Plasma 6, use the [`main` branch](https://github.com/Alnyz/dynamic-island) instead.
 
+## Provenance and local changes
+
+This repository is a private fork of [Alnyz/dynamic-island](https://github.com/Alnyz/dynamic-island), the original Plasma 6/Wayland app. Its code is MIT licensed, copyright © 2026 Alnyz; see [LICENSE](LICENSE).
+
+Everything here comes from the [`port/plasma5-x11` branch](https://github.com/Alnyz/dynamic-island/tree/port/plasma5-x11) at commit `cdc1fdefa7ae844ebf0fa9ba0f5b6e4c48d239da` (2026-11-26). That branch ports the original app to Qt 5.15, KDE Frameworks 5 and X11, and was authored by [@viktorg1](https://github.com/viktorg1) with Claude as a coding assistant.
+
+Only two changes were made locally relative to that branch:
+
+- `src/main.cpp`: call `QApplication::setAttribute(Qt::AA_DisableSessionManager)` before constructing `QApplication`, so KDE's `ksmserver` no longer saves and restores the app at login.
+- `qml/Prefs.qml`: use literal default values in the `Settings` properties instead of `prefs.defaults.*` bindings, so Qt.labs.Settings no longer overwrites saved settings at startup.
+
+To see just these changes, compare the two fix commits `8d45233` and `65a3d59` with their parent.
+
 Here's a 16-second demo of the Plasma 6 version (the port looks the same):
 
 
