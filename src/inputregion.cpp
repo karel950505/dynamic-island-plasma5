@@ -3,9 +3,12 @@
 #include <QEvent>
 
 #include <KWindowEffects>
+#include <KWindowInfo>
 #include <KWindowSystem>
+#include <KX11Extras>
 #include <QPainterPath>
 #include <QRegion>
+#include <QTimer>
 #include <QX11Info>
 
 #include <X11/Xlib.h>
@@ -21,6 +24,15 @@ InputRegion::InputRegion(QObject *parent)
         m_composited = active;
         applyShape();
     });
+    m_keepAboveTimer.setSingleShot(true);
+    m_keepAboveTimer.setInterval(50);
+    connect(&m_keepAboveTimer, &QTimer::timeout, this, [this] { keepAbovePanels(m_inputWindow.data()); });
+    connect(KX11Extras::self(), &KX11Extras::stackingOrderChanged, this, &InputRegion::scheduleKeepAbovePanels);
+    connect(KX11Extras::self(), &KX11Extras::windowChanged, this,
+            [this](WId, NET::Properties properties, NET::Properties2) {
+                if (properties & NET::WMWindowType)
+                    scheduleKeepAbovePanels();
+            });
 }
 
 QRect InputRegion::maskRect(const QRectF &rect)
@@ -53,6 +65,7 @@ void InputRegion::set(QWindow *window, const QRectF &rect)
         return;
     m_inputWindow = window;
     m_inputRect = deviceRect;
+    scheduleKeepAbovePanels();
     XShapeCombineRectangles(QX11Info::display(), window->winId(), ShapeInput, 0, 0, &xr, 1, ShapeSet, Unsorted);
     XFlush(QX11Info::display());
 }
@@ -78,6 +91,30 @@ void InputRegion::applyShape()
     const QRegion region = roundedRegion(m_shapeRect, m_shapeRadius);
     // An empty mask would show the whole window again.
     m_shapeWindow->setMask(region.isEmpty() ? QRegion(maskRect(m_shapeRect)) : region);
+}
+
+void InputRegion::scheduleKeepAbovePanels()
+{
+    if (!m_keepAboveTimer.isActive())
+        m_keepAboveTimer.start();
+}
+
+void InputRegion::keepAbovePanels(QWindow *window)
+{
+    if (!QX11Info::isPlatformX11() || !window)
+        return;
+    const WId id = window->winId();
+    const QList<WId> order = KX11Extras::stackingOrder();
+    const int index = order.indexOf(id);
+    if (index < 0)
+        return;
+    for (int i = index + 1; i < order.size(); ++i) {
+        const KWindowInfo info(order.at(i), NET::WMWindowType);
+        if (info.valid() && info.windowType(NET::DockMask) == NET::Dock) {
+            KWindowSystem::raiseWindow(id);
+            return;
+        }
+    }
 }
 
 void InputRegion::setKeyboard(QWindow *window, bool on, bool exclusive)
@@ -113,6 +150,7 @@ void InputRegion::applyWindowType(QWindow *window, bool overlay)
     KWindowSystem::setType(id, overlay ? NET::OnScreenDisplay : NET::Notification);
     KWindowSystem::setState(id, NET::SkipTaskbar | NET::SkipPager | NET::SkipSwitcher | NET::KeepAbove | NET::Sticky);
     KWindowSystem::setOnAllDesktops(id, true);
+    keepAbovePanels(window);
 }
 
 QRegion InputRegion::roundedRegion(const QRectF &rect, qreal radius)

@@ -4,6 +4,7 @@
 #include <QPointer>
 #include <QRect>
 #include <QRectF>
+#include <QTimer>
 #include <QWindow>
 #include <QtQml/qqml.h>
 
@@ -50,7 +51,10 @@ protected:
 
 private:
     void applyShape();
+    void scheduleKeepAbovePanels();
+    static void keepAbovePanels(QWindow *window);
 
+    QTimer m_keepAboveTimer;
     QPointer<QWindow> m_shapeWindow;
     QRectF m_shapeRect;
     qreal m_shapeRadius = 0;
