@@ -450,6 +450,10 @@ Window {
             calendarSource.refreshIfStale()
         }
         onInputRectChanged: root.updateInputRegion()
+        onXChanged: root.updateInputRegion()
+        onYChanged: root.updateInputRegion()
+        onWidthChanged: root.updateInputRegion()
+        onHeightChanged: root.updateInputRegion()
         coveredByFullScreen: fullScreen.active
         onWantsFrontChanged: InputRegion.setLayer(root, wantsFront)
     }
@@ -529,6 +533,13 @@ Window {
             root.alert({ kind: "color", value: hex }, 2500)
         }
         function onBrightnessChanged(percent) { root.showLevel("brightness", percent, false) }
+    }
+
+    Timer {
+        interval: 250
+        repeat: true
+        running: root.visible
+        onTriggered: root.updateInputRegion()
     }
 
     Component.onCompleted: {

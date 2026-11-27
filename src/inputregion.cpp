@@ -48,16 +48,23 @@ void InputRegion::set(QWindow *window, const QRectF &rect)
     xr.y = short(r.y() * dpr);
     xr.width = ushort(qMax(1.0, r.width() * dpr));
     xr.height = ushort(qMax(1.0, r.height() * dpr));
+    const QRect deviceRect(xr.x, xr.y, xr.width, xr.height);
+    if (window == m_inputWindow && deviceRect == m_inputRect)
+        return;
+    m_inputWindow = window;
+    m_inputRect = deviceRect;
     XShapeCombineRectangles(QX11Info::display(), window->winId(), ShapeInput, 0, 0, &xr, 1, ShapeSet, Unsorted);
     XFlush(QX11Info::display());
 }
 
 void InputRegion::setShape(QWindow *window, const QRectF &rect, qreal radius)
 {
+    const bool changed = window != m_shapeWindow || rect != m_shapeRect || !qFuzzyCompare(radius, m_shapeRadius);
     m_shapeWindow = window;
     m_shapeRect = rect;
     m_shapeRadius = radius;
-    applyShape();
+    if (changed)
+        applyShape();
 }
 
 void InputRegion::applyShape()
@@ -122,7 +129,14 @@ void InputRegion::setBlur(QWindow *window, const QRectF &rect, qreal radius, boo
     if (!window)
         return;
     const QRegion region = roundedRegion(rect, radius);
-    KWindowEffects::enableBlurBehind(window, on && !region.isEmpty(), region);
+    const bool enabled = on && !region.isEmpty();
+    if (window == m_blurWindow && rect == m_blurRect && qFuzzyCompare(radius, m_blurRadius) && enabled == m_blurOn)
+        return;
+    m_blurWindow = window;
+    m_blurRect = rect;
+    m_blurRadius = radius;
+    m_blurOn = enabled;
+    KWindowEffects::enableBlurBehind(window, enabled, region);
 }
 
 bool InputRegion::eventFilter(QObject *watched, QEvent *event)

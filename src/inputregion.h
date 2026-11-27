@@ -2,6 +2,7 @@
 
 #include <QObject>
 #include <QPointer>
+#include <QRect>
 #include <QRectF>
 #include <QWindow>
 #include <QtQml/qqml.h>
@@ -58,4 +59,10 @@ private:
     bool m_overlay = false;
     QPointer<QWindow> m_pointerWindow;
     bool m_pointerInside = false;
+    QPointer<QWindow> m_inputWindow;
+    QRect m_inputRect;
+    QPointer<QWindow> m_blurWindow;
+    QRectF m_blurRect;
+    qreal m_blurRadius = 0;
+    bool m_blurOn = false;
 };
