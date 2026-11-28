@@ -61,6 +61,11 @@ uint callForCookie(const QDBusMessage &msg)
 }
 }
 
+int SystemStatus::brightnessPercent(int value, int max)
+{
+    return max > 0 ? qRound(value * 100.0 / max) : -1;
+}
+
 SystemStatus::SystemStatus(QObject *parent)
     : QObject(parent)
 {
@@ -73,6 +78,10 @@ SystemStatus::SystemStatus(QObject *parent)
     QDBusConnection::sessionBus().connect(QStringLiteral("org.kde.ScreenBrightness"), QStringLiteral("/org/kde/ScreenBrightness"),
                                           QStringLiteral("org.kde.ScreenBrightness"), QStringLiteral("BrightnessChanged"), this,
                                           SLOT(onBrightnessChanged(QString, int, QString, QString)));
+    QDBusConnection::sessionBus().connect(QStringLiteral("org.kde.Solid.PowerManagement"),
+                                          QStringLiteral("/org/kde/Solid/PowerManagement/Actions/BrightnessControl"),
+                                          QStringLiteral("org.kde.Solid.PowerManagement.Actions.BrightnessControl"),
+                                          QStringLiteral("brightnessChanged"), this, SLOT(onPowerDevilBrightnessChanged(int)));
 
     auto *idle = KIdleTime::instance();
     idle->addIdleTimeout(60 * 1000);
@@ -93,9 +102,21 @@ void SystemStatus::onBrightnessChanged(const QString &display, int value, const 
                                               QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Get"));
     get << QStringLiteral("org.kde.ScreenBrightness.Display") << QStringLiteral("MaxBrightness");
     const QDBusReply<QDBusVariant> max = QDBusConnection::sessionBus().call(get);
-    const int top = max.isValid() ? max.value().variant().toInt() : 0;
-    if (top > 0)
-        Q_EMIT brightnessChanged(qRound(value * 100.0 / top));
+    const int percent = brightnessPercent(value, max.isValid() ? max.value().variant().toInt() : 0);
+    if (percent >= 0)
+        Q_EMIT brightnessChanged(percent);
+}
+
+void SystemStatus::onPowerDevilBrightnessChanged(int value)
+{
+    auto get = QDBusMessage::createMethodCall(QStringLiteral("org.kde.Solid.PowerManagement"),
+                                              QStringLiteral("/org/kde/Solid/PowerManagement/Actions/BrightnessControl"),
+                                              QStringLiteral("org.kde.Solid.PowerManagement.Actions.BrightnessControl"),
+                                              QStringLiteral("brightnessMax"));
+    const QDBusReply<int> max = QDBusConnection::sessionBus().call(get, QDBus::Block, 2000);
+    const int percent = brightnessPercent(value, max.isValid() ? max.value() : 0);
+    if (percent >= 0)
+        Q_EMIT brightnessChanged(percent);
 }
 
 SystemStatus::~SystemStatus()

@@ -9,9 +9,19 @@ class TestSystemStatus : public QObject
 private Q_SLOTS:
     void testParseWpctl()
     {
-        QCOMPARE(SystemStatus::parseWpctlVolume(QStringLiteral("Volume: 0.45\n")), std::make_optional(std::pair{45, false}));
-        QCOMPARE(SystemStatus::parseWpctlVolume(QStringLiteral("Volume: 0.30 [MUTED]\n")), std::make_optional(std::pair{30, true}));
+        QCOMPARE(SystemStatus::parseWpctlVolume(QStringLiteral("Volume: front-left: 32768 / 50% / -12.00 dB,   right: 32768 / 50% / -12.00 dB\nMute: no\n")),
+                 std::make_optional(std::pair{50, false}));
+        QCOMPARE(SystemStatus::parseWpctlVolume(QStringLiteral("Volume: front-left: 19661 / 30% / -18.00 dB,   right: 19661 / 30% / -18.00 dB\nMute: yes\n")),
+                 std::make_optional(std::pair{30, true}));
         QCOMPARE(SystemStatus::parseWpctlVolume(QStringLiteral("garbage")), std::nullopt);
+    }
+
+    void testBrightnessPercent()
+    {
+        QCOMPARE(SystemStatus::brightnessPercent(102, 255), 40);
+        QCOMPARE(SystemStatus::brightnessPercent(255, 255), 100);
+        QCOMPARE(SystemStatus::brightnessPercent(0, 255), 0);
+        QCOMPARE(SystemStatus::brightnessPercent(1, 0), -1);
     }
 
     void testChargerChangeIgnoresRoutineReadings()

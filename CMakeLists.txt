@@ -39,13 +39,16 @@ target_link_libraries(dynamic-island PRIVATE island-core)
 
 option(BUILD_TESTING "Build the QML tests (needs Qt 5's QuickTest and qml-module-qttest)" ON)
 if(BUILD_TESTING)
-    find_package(Qt5 5.15 REQUIRED COMPONENTS QuickTest)
+    find_package(Qt5 5.15 REQUIRED COMPONENTS QuickTest Test)
     enable_testing()
     add_executable(tst_qml tests/qmltest.cpp)
     target_link_libraries(tst_qml PRIVATE island-core Qt5::QuickTest)
     target_compile_definitions(tst_qml PRIVATE QUICK_TEST_SOURCE_DIR="${CMAKE_SOURCE_DIR}/tests")
     # The runner hides its windows itself (offscreen), so it also runs without a display.
     add_test(NAME qml COMMAND tst_qml)
+    add_executable(tst_systemstatus tests/cpp/tst_systemstatus.cpp)
+    target_link_libraries(tst_systemstatus PRIVATE island-core Qt5::Test)
+    add_test(NAME systemstatus COMMAND tst_systemstatus)
 endif()
 
 include(GNUInstallDirs)

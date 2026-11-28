@@ -47,6 +47,7 @@ public:
     // Whether a UPower property change is about the charger or charging, not routine readings.
     static bool isChargerChange(const QVariantMap &changed);
     static bool dndUntilActive(const QString &until, const QDateTime &now);
+    static int brightnessPercent(int value, int max);
     // ownDnd: the island's button; trayDnd: Plasma's tray switch; inhibited: holds from apps,
     // including Plasma's own while a full-screen app is active, which ignoreHolds looks past.
     static bool silenced(bool ownDnd, bool trayDnd, bool inhibited, bool ignoreHolds);
@@ -83,6 +84,7 @@ private Q_SLOTS:
     // UPower saw a charger or battery change: read the battery now.
     void onPowerChanged(const QString &interface, const QVariantMap &changed, const QStringList &invalidated);
     void onBrightnessChanged(const QString &display, int value, const QString &sourceClient, const QString &sourceContext);
+    void onPowerDevilBrightnessChanged(int value);
 
 private:
     void run(const QString &program, const QStringList &args, std::function<void(const QString &)> done = {});
