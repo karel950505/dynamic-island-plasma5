@@ -24,6 +24,23 @@ function nextHours(hourly, count) {
     return out
 }
 
+// ipinfo's "loc" field is "latitude,longitude"; its city data matches some networks better than geojs.io.
+function ipinfoLocation(geo) {
+    const g = geo || {}
+    if (!g.loc)
+        return null
+    const parts = String(g.loc).split(",")
+    if (parts.length !== 2)
+        return null
+    const latText = parts[0].trim(), lonText = parts[1].trim()
+    if (!latText || !lonText)
+        return null
+    const lat = Number(latText), lon = Number(lonText)
+    if (!isFinite(lat) || !isFinite(lon))
+        return null
+    return { latitude: lat, longitude: lon, city: g.city || g.region || g.country || "" }
+}
+
 // Reverse geocoding for an IP location that came without a city (BigDataCloud's keyless lookup).
 function placeUrl(lat, lon) {
     return "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + lat + "&longitude=" + lon + "&localityLanguage=en"

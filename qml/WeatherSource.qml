@@ -52,12 +52,28 @@ QtObject {
             loadForecast(override.latitude, override.longitude, override.city)
             return
         }
+        // ipinfo often knows the real city when geojs.io only knows the ISP's region.
+        fetch("https://ipinfo.io/json", function(err, info) {
+            const found = err ? null : W.ipinfoLocation(info)
+            if (found) {
+                loadForecast(found.latitude, found.longitude, found.city)
+                return
+            }
+            locateByGeojs()
+        })
+    }
+
+    function locateByGeojs() {
         fetch("https://get.geojs.io/v1/ip/geo.json", function(err, geo) {
             if (err || !geo) {
                 failed()
                 return
             }
             const lat = Number(geo.latitude), lon = Number(geo.longitude)
+            if (isNaN(lat) || isNaN(lon)) {
+                failed()
+                return
+            }
             if (geo.city) {
                 loadForecast(lat, lon, geo.city)
                 return

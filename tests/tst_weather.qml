@@ -8,6 +8,7 @@ TestCase {
     name: "Weather"
 
     property var geo: ({ city: "Bandung", latitude: "-6.9", longitude: "107.6" })
+    property var ipinfo: ({ city: "Bandung", region: "West Java", country: "Indonesia", loc: "-6.9,107.6" })
     property var place: ({ city: "Chhindwara", locality: "Chhindwara", principalSubdivision: "Madhya Pradesh", countryName: "India" })
     readonly property var forecast: ({
         current: { temperature_2m: 28.6, weather_code: 2 },
@@ -22,6 +23,8 @@ TestCase {
         requested.push(url)
         if (failing)
             done("network down", null)
+        else if (url.indexOf("ipinfo") >= 0)
+            done(null, ipinfo)
         else
             done(null, url.indexOf("geojs") >= 0 ? geo : url.indexOf("bigdatacloud") >= 0 ? place : forecast)
     }
@@ -35,9 +38,11 @@ TestCase {
         requested = []
         failing = false
         geo = { city: "Bandung", latitude: "-6.9", longitude: "107.6" }
+        ipinfo = { city: "Bandung", region: "West Java", country: "Indonesia", loc: "-6.9,107.6" }
     }
 
     function test_city_from_coordinates_when_ip_has_none() {
+        ipinfo = null
         geo = { city: null, region: null, country: "India", latitude: "22.06", longitude: "78.94" }
         const source = createTemporaryObject(sourceComp, tc)
         source.refresh()
@@ -46,6 +51,7 @@ TestCase {
     }
 
     function test_city_lookup_failing_falls_back_to_country() {
+        ipinfo = null
         geo = { city: null, region: null, country: "India", latitude: "22.06", longitude: "78.94" }
         const source = createTemporaryObject(sourceComp, tc)
         source.fetch = function(url, done) {
@@ -61,7 +67,24 @@ TestCase {
         const source = createTemporaryObject(sourceComp, tc)
         source.refresh()
         compare(source.city, "Bandung")
+        compare(requested.some(u => u.indexOf("geojs") >= 0), false)
         compare(requested.some(u => u.indexOf("bigdatacloud") >= 0), false)
+    }
+
+    function test_ipinfo_parsing() {
+        compare(W.ipinfoLocation({ loc: "51.0509,13.7383", city: "Dresden" }).city, "Dresden")
+        compare(W.ipinfoLocation({ loc: "51.0509,13.7383", city: null, region: "Saxony" }).city, "Saxony")
+        compare(W.ipinfoLocation({ loc: "bad" }), null)
+        compare(W.ipinfoLocation(null), null)
+    }
+
+    function test_ipinfo_failure_falls_back_to_geojs() {
+        ipinfo = null
+        const source = createTemporaryObject(sourceComp, tc)
+        source.refresh()
+        compare(source.city, "Bandung")
+        verify(requested.some(u => u.indexOf("ipinfo.io") >= 0))
+        verify(requested.some(u => u.indexOf("geojs") >= 0))
     }
 
     function test_forecast_link() {

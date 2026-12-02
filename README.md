@@ -139,7 +139,7 @@ Browsers often leave out the cover of a song you skip to. When one is missing, t
 
 Lyrics come from [BetterLyrics](https://lyrics-api.boidu.dev), [lrc.red](https://lrc.red) and QQ Music (through BetterLyrics), which time each word, and from [LRCLIB](https://lrclib.net) when none of them has the song. They are asked for only while the lyrics view or the pill's lyric line is shown; the artist, title and length are sent, and the album to LRCLIB too. Turn lyrics or any one source off in Settings → Behaviour, where the pill's line can be turned off on its own.
 
-Weather comes from [Open-Meteo](https://open-meteo.com). The location is found from your IP address through geojs.io, or you can set a city in Settings. When the IP lookup has no city name, the place is named from its coordinates through BigDataCloud.
+Weather comes from [Open-Meteo](https://open-meteo.com). The location is found from your IP address through [ipinfo.io](https://ipinfo.io), falling back to geojs.io, or you can set a city in Settings. When the IP lookup has no city name, the place is named from its coordinates through BigDataCloud.
 
 ## Where things are stored
 
