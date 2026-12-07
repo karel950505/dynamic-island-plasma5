@@ -25,7 +25,7 @@ The packages and build steps are in the [README](README.md#requirements). In sho
 cmake -S . -B build -G Ninja
 cmake --build build
 ./build/dynamic-island
-cd build && ctest
+ctest --test-dir build --output-on-failure
 ```
 
 Close the island you normally run before starting one from the source folder, or you'll get two islands drawn on top of each other.
@@ -33,10 +33,10 @@ Close the island you normally run before starting one from the source folder, or
 The interface tests are in `tests/`. To run one file while you work on it:
 
 ```sh
-QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input tests/tst_island.qml -import build
+./build/tst_qml -input tests/tst_island.qml
 ```
 
-(`/usr/lib/qt6/bin` is where Arch puts it; other distributions may use another folder.)
+The test runner uses `offscreen` automatically, so it works without a display. Set `QT_QPA_PLATFORM=xcb` if you want to see the test windows.
 
 All tests must pass before a pull request is merged. A change to how something behaves should come with a test that fails without the change.
 
@@ -44,8 +44,8 @@ All tests must pass before a pull request is merged. A change to how something b
 
 - `qml/`: the interface. `Island.qml` is the pill and the panel, `Main.qml` wires the sources to it.
 - `qml/logic.js`: plain functions with no interface (layouts, parsing, timing). Put logic here when you can; it's the easiest part to test, in `tests/tst_logic.qml`.
-- `src/`: small C++ helpers for things QML can't do (D-Bus, files, the window region). Each one is a QML type; add new files to `qt_add_qml_module` in `CMakeLists.txt`.
-- Plasma's private MPRIS module is used only in `qml/MprisPlayers.qml`. Keep it that way, so a Plasma update that changes the module breaks one file, not many.
+- `src/`: small C++ helpers for things QML can't do (D-Bus, files, the window region). Each one is a QML type; add new files to the `SOURCES` list in `CMakeLists.txt`.
+- The MPRIS client lives in `src/mprisplayers.cpp` and `src/mpriseeks.cpp`. Keep player-specific quirks there, so a change in one player breaks one area, not many.
 
 ## Things to keep in mind
 

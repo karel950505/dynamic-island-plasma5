@@ -1,23 +1,30 @@
 # Dynamic Island for KDE Plasma 5 (X11)
 
+[![build](https://github.com/karel950505/dynamic-island-plasma5/actions/workflows/build.yml/badge.svg)](https://github.com/karel950505/dynamic-island-plasma5/actions/workflows/build.yml)
+
 A notch at the top of the screen for KDE Plasma 5 on X11. It shows what's playing, takes over volume and notification popups, and opens into a small panel with a calendar, weather, a timer and a few tools.
 
-This is a private fork of the `port/plasma5-x11` branch: a port of [Alnyz's Dynamic Island](https://github.com/Alnyz/dynamic-island), which is made for Plasma 6 on Wayland, to Qt 5.15 and KDE Frameworks 5, for distributions that still ship Plasma 5. It looks and works like the Plasma 6 version as of late November 2026 (lyrics on the pill, word-timed lyrics, the shared song clock and the lighter level bars included); features added to `main` after that aren't here yet. Ported by [@viktorg1](https://github.com/viktorg1) with Claude as a coding assistant.
+This is a fork of the `port/plasma5-x11` branch: a port of [Alnyz's Dynamic Island](https://github.com/Alnyz/dynamic-island), which is made for Plasma 6 on Wayland, to Qt 5.15 and KDE Frameworks 5, for distributions that still ship Plasma 5. It looks and works like the Plasma 6 version as of late November 2026 (lyrics on the pill, word-timed lyrics, the shared song clock and the lighter level bars included); features added to `main` after that aren't here yet. Ported by [@viktorg1](https://github.com/viktorg1) with Claude as a coding assistant.
 
 If you're on Plasma 6, use the [`main` branch](https://github.com/Alnyz/dynamic-island) instead.
 
 ## Provenance and local changes
 
-This repository is a private fork of [Alnyz/dynamic-island](https://github.com/Alnyz/dynamic-island), the original Plasma 6/Wayland app. Its code is MIT licensed, copyright © 2026 Alnyz; see [LICENSE](LICENSE).
+This repository is a fork of [Alnyz/dynamic-island](https://github.com/Alnyz/dynamic-island), the original Plasma 6/Wayland app. Its code is MIT licensed, copyright © 2026 Alnyz; see [LICENSE](LICENSE).
 
 Everything here comes from the [`port/plasma5-x11` branch](https://github.com/Alnyz/dynamic-island/tree/port/plasma5-x11) at commit `cdc1fdefa7ae844ebf0fa9ba0f5b6e4c48d239da` (2026-11-26). That branch ports the original app to Qt 5.15, KDE Frameworks 5 and X11, and was authored by [@viktorg1](https://github.com/viktorg1) with Claude as a coding assistant.
 
-Only two changes were made locally relative to that branch:
+The local changes since that branch are:
 
 - `src/main.cpp`: call `QApplication::setAttribute(Qt::AA_DisableSessionManager)` before constructing `QApplication`, so KDE's `ksmserver` no longer saves and restores the app at login.
 - `qml/Prefs.qml`: use literal default values in the `Settings` properties instead of `prefs.defaults.*` bindings, so Qt.labs.Settings no longer overwrites saved settings at startup.
+- `src/inputregion.*` and `qml/Main.qml`: keep the X11 input region in step with the island when it moves or changes shape.
+- `qml/Main.qml`: keep the island above docks when the window stacking changes.
+- `src/systemstatus.*`: use PowerDevil for the brightness slider instead of the previous backend.
+- `qml/WeatherSource.qml` and `qml/weather.js`: find the weather location through ipinfo first.
+- `CMakeLists.txt` and `tests/`: test coverage and build updates for the changes above.
 
-To see just these changes, run `git log cdc1fde..HEAD` or `git diff cdc1fde..HEAD`.
+To see the full diff, run `git log cdc1fde..HEAD` or `git diff cdc1fde..HEAD`.
 
 Here's a 16-second demo of the Plasma 6 version (the port looks the same):
 
@@ -80,7 +87,7 @@ The panel has buttons for battery, volume, Wi-Fi, Bluetooth (with a badge for a 
 - **Shortcut.** The panel opens with Meta+N or Meta+Alt+N. When Meta+N is already taken (Latte Dock uses it for its task entries), only Meta+Alt+N is set.
 - **System tools.** Volume buttons use `pactl` (Ubuntu 22.04's `wpctl` can't set the volume), and the update count uses `apt list --upgradable`; clicking it runs `sudo apt update && apt upgrade` in Konsole.
 - **Under the hood.** QML uses Qt 5 imports and Qt Graphical Effects, colours go through a shared `ipal` object instead of Qt 6's per-item `palette`, the idle animations are plain OpenGL GLSL, and the KWin scripts use the KWin 5 API.
-- **Tests.** The QML tests run on Qt 5 through a small runner of their own (`tests/qmltest.cpp`) that registers the app's C++ types, which Qt 6 does through its QML module. The C++ tests in `tests/cpp` still target Qt 6 and aren't built on this branch.
+- **Tests.** The QML tests run on Qt 5 through a small runner of their own (`tests/qmltest.cpp`) that registers the app's C++ types, which Qt 6 does through its QML module. `tests/cpp/tst_systemstatus.cpp` is also built and run on this branch; the other C++ tests in `tests/cpp` are inherited from the Qt 6 tree and are not built here.
 
 ## Requirements
 
@@ -104,17 +111,17 @@ The quick buttons call `pactl`, `nmcli`, `bluetoothctl`, `spectacle` and `loginc
 ## Build and run
 
 ```sh
-git clone -b port/plasma5-x11 https://github.com/Alnyz/dynamic-island.git
-cd dynamic-island
+git clone https://github.com/karel950505/dynamic-island-plasma5.git
+cd dynamic-island-plasma5
 cmake -S . -B build -G Ninja -DCMAKE_INSTALL_PREFIX="$HOME/.local"
 cmake --build build
 ./build/dynamic-island
 ```
 
-To run the QML tests (about a minute; their windows stay hidden, and they never touch your own settings or data):
+To run the tests (about a minute; their windows stay hidden, and they never touch your own settings or data):
 
 ```sh
-ctest --test-dir build --output-on-failure
+QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
 ```
 
 They need `qml-module-qttest`. Add `-DBUILD_TESTING=OFF` to the first `cmake` line to build without them.
@@ -152,4 +159,4 @@ Weather comes from [Open-Meteo](https://open-meteo.com). The location is found f
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). Release notes are in [CHANGELOG.md](CHANGELOG.md); security reports are covered by [SECURITY.md](SECURITY.md).

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(dynamic-island LANGUAGES CXX)
+project(dynamic-island VERSION 0.1.0 LANGUAGES CXX)
 
 # Port for Plasma 5 on X11 (Qt 5.15 / KDE Frameworks 5).
 set(CMAKE_CXX_STANDARD 17)

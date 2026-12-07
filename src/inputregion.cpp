@@ -5,7 +5,11 @@
 #include <KWindowEffects>
 #include <KWindowInfo>
 #include <KWindowSystem>
+#include <kwindowsystem_version.h>
+// KX11Extras split out of KWindowSystem in KF5 5.101; older Plasma 5 needs the KWindowSystem API.
+#if KWINDOWSYSTEM_VERSION >= QT_VERSION_CHECK(5, 101, 0)
 #include <KX11Extras>
+#endif
 #include <QPainterPath>
 #include <QRegion>
 #include <QTimer>
@@ -27,12 +31,22 @@ InputRegion::InputRegion(QObject *parent)
     m_keepAboveTimer.setSingleShot(true);
     m_keepAboveTimer.setInterval(50);
     connect(&m_keepAboveTimer, &QTimer::timeout, this, [this] { keepAbovePanels(m_inputWindow.data()); });
+#if KWINDOWSYSTEM_VERSION >= QT_VERSION_CHECK(5, 101, 0)
     connect(KX11Extras::self(), &KX11Extras::stackingOrderChanged, this, &InputRegion::scheduleKeepAbovePanels);
     connect(KX11Extras::self(), &KX11Extras::windowChanged, this,
             [this](WId, NET::Properties properties, NET::Properties2) {
                 if (properties & NET::WMWindowType)
                     scheduleKeepAbovePanels();
             });
+#else
+    connect(KWindowSystem::self(), &KWindowSystem::stackingOrderChanged, this, &InputRegion::scheduleKeepAbovePanels);
+    using WindowChanged = void (KWindowSystem::*)(WId, NET::Properties, NET::Properties2);
+    connect(KWindowSystem::self(), static_cast<WindowChanged>(&KWindowSystem::windowChanged), this,
+            [this](WId, NET::Properties properties, NET::Properties2) {
+                if (properties & NET::WMWindowType)
+                    scheduleKeepAbovePanels();
+            });
+#endif
 }
 
 QRect InputRegion::maskRect(const QRectF &rect)
@@ -104,7 +118,11 @@ void InputRegion::keepAbovePanels(QWindow *window)
     if (!QX11Info::isPlatformX11() || !window)
         return;
     const WId id = window->winId();
+#if KWINDOWSYSTEM_VERSION >= QT_VERSION_CHECK(5, 101, 0)
     const QList<WId> order = KX11Extras::stackingOrder();
+#else
+    const QList<WId> order = KWindowSystem::stackingOrder();
+#endif
     const int index = order.indexOf(id);
     if (index < 0)
         return;
