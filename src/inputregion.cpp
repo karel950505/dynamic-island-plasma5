@@ -40,7 +40,8 @@ InputRegion::InputRegion(QObject *parent)
             });
 #else
     connect(KWindowSystem::self(), &KWindowSystem::stackingOrderChanged, this, &InputRegion::scheduleKeepAbovePanels);
-    connect(KWindowSystem::self(), &KWindowSystem::windowChanged, this,
+    using WindowChanged = void (KWindowSystem::*)(WId, NET::Properties, NET::Properties2);
+    connect(KWindowSystem::self(), static_cast<WindowChanged>(&KWindowSystem::windowChanged), this,
             [this](WId, NET::Properties properties, NET::Properties2) {
                 if (properties & NET::WMWindowType)
                     scheduleKeepAbovePanels();
