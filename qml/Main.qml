@@ -137,16 +137,6 @@ Window {
         target: fullScreen
         function onSwitched() { island.open = false }
     }
-    // While a full-screen app covers the island, hand Plasma's OSD box back to it and
-    // suppress island alerts so volume/brightness pop-ups appear as default instead of
-    // disappearing entirely behind the full-screen window.
-    Connections {
-        target: fullScreen
-        function onActiveChanged() {
-            if (!fullScreen.active)
-                PlasmaSettings.setOsdEnabled(!prefs.show.levels)
-        }
-    }
     PanelShortcut {
         onActivated: island.toggleFromKeyboard()
         onClipboardActivated: island.openTabFromKeyboard("clipboard")
@@ -154,14 +144,8 @@ Window {
 
     function alert(a, ms) {
         const f = prefs.fullScreen
-        if (fullScreen.active) {
-            if (prefs.show.levels)
-                PlasmaSettings.setOsdEnabled(true)
-            return false
-        }
-        PlasmaSettings.setOsdEnabled(!prefs.show.levels)
-        if (!L.fullScreenAllowed(a, { levels: f.levels, jobs: f.jobs, privacy: f.privacy, devices: f.devices, power: f.power,
-                                                                    allNotifications: f.allNotifications, urgent: L.toList(f.urgent) }))
+        if (fullScreen.active && !L.fullScreenAllowed(a, { levels: f.levels, jobs: f.jobs, privacy: f.privacy, devices: f.devices, power: f.power,
+                                                            allNotifications: f.allNotifications, urgent: L.toList(f.urgent) }))
             return false
         island.showAlert(a, ms)
         return true
