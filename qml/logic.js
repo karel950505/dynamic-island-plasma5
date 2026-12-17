@@ -563,7 +563,8 @@ function pillMenu(s) {
         { key: "timers", label: "Timer", icon: "chronometer", minutes: [5, 10, 25] },
         s.hidden ? { key: "show", label: "Show the island", icon: "view-visible" }
                  : { key: "hide-hour", label: "Hide for 1 hour", icon: "view-hidden" },
-        { key: "settings", label: "Settings", icon: "configure" }
+        { key: "settings", label: "Settings", icon: "configure" },
+        { key: "quit", label: "Quit", icon: "application-exit" }
     ]
 }
 

@@ -435,6 +435,8 @@ Window {
                 island.hiddenByUser = false
             } else if (key === "settings") {
                 root.showSettings()
+            } else if (key === "quit") {
+                Qt.exit(0)
             }
         }
         onPressedForTrace: root.traceStep("click")
