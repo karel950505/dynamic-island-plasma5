@@ -139,13 +139,11 @@ Window {
     }
     // While a full-screen app covers the island, hand Plasma's OSD box back to it so
     // volume/brightness pop-ups appear as default instead of disappearing entirely.
-    // Only when prefs.fullScreen.levels is off; if you want island levels over
-    // full-screen apps, keep that setting on.
     Connections {
         target: fullScreen
         function onActiveChanged() {
             if (fullScreen.active) {
-                if (prefs.show.levels && !prefs.fullScreen.levels)
+                if (prefs.show.levels)
                     PlasmaSettings.setOsdEnabled(true)
             } else {
                 PlasmaSettings.setOsdEnabled(!prefs.show.levels)
